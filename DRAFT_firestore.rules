@@ -1,0 +1,197 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Connection validation probe (no user data)
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // --- Helper Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidMembraneGrade(grade) {
+      return grade is string && (grade == 'STANDARD' || grade == 'GRAPHENE_OXIDE');
+    }
+
+    function isValidReadinessGrade(grade) {
+      return grade is string && (
+        grade == 'FLIGHT_READY' ||
+        grade == 'PROTOTYPE_VIABLE' ||
+        grade == 'MARGINAL' ||
+        grade == 'CRITICAL_FAILURE'
+      );
+    }
+
+    // Validation Blueprint: SuitHardwareConfig
+    function isValidHardwareConfig(data) {
+      return data.keys().hasAll([
+          'userId',
+          'configName',
+          'bioreactorVolumeLiters',
+          'batteryCapacityWh',
+          'nanogelHealRatePerSec',
+          'membraneGrade',
+          'baseSuitMassKg',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'configName',
+          'bioreactorVolumeLiters',
+          'batteryCapacityWh',
+          'nanogelHealRatePerSec',
+          'membraneGrade',
+          'baseSuitMassKg',
+          'createdAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.configName is string && data.configName.size() >= 1 && data.configName.size() <= 120
+        && data.bioreactorVolumeLiters is number && data.bioreactorVolumeLiters >= 0.5 && data.bioreactorVolumeLiters <= 20.0
+        && data.batteryCapacityWh is number && data.batteryCapacityWh >= 100 && data.batteryCapacityWh <= 10000
+        && data.nanogelHealRatePerSec is number && data.nanogelHealRatePerSec >= 0.0005 && data.nanogelHealRatePerSec <= 0.05
+        && isValidMembraneGrade(data.membraneGrade)
+        && data.baseSuitMassKg is number && data.baseSuitMassKg >= 15 && data.baseSuitMassKg <= 120
+        && data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: BiosuitSimulationRun
+    function isValidSimulationRun(data) {
+      return data.keys().hasAll([
+          'userId',
+          'authorDisplayName',
+          'configName',
+          'bioreactorVolumeLiters',
+          'batteryCapacityWh',
+          'nanogelHealRatePerSec',
+          'membraneGrade',
+          'baseSuitMassKg',
+          'missionDurationSeconds',
+          'chaosProbability',
+          'monteCarloRuns',
+          'survivalProbabilityPct',
+          'meanFeasibilityScore',
+          'readinessGrade',
+          'dominantBottleneck',
+          'sampleTelemetry',
+          'isPublic',
+          'publishedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'authorDisplayName',
+          'configName',
+          'bioreactorVolumeLiters',
+          'batteryCapacityWh',
+          'nanogelHealRatePerSec',
+          'membraneGrade',
+          'baseSuitMassKg',
+          'missionDurationSeconds',
+          'chaosProbability',
+          'monteCarloRuns',
+          'survivalProbabilityPct',
+          'meanFeasibilityScore',
+          'readinessGrade',
+          'dominantBottleneck',
+          'sampleTelemetry',
+          'isPublic',
+          'publishedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.authorDisplayName is string && data.authorDisplayName.size() >= 1 && data.authorDisplayName.size() <= 80
+        && data.configName is string && data.configName.size() >= 1 && data.configName.size() <= 120
+        && data.bioreactorVolumeLiters is number && data.bioreactorVolumeLiters >= 0.5 && data.bioreactorVolumeLiters <= 20.0
+        && data.batteryCapacityWh is number && data.batteryCapacityWh >= 100 && data.batteryCapacityWh <= 10000
+        && data.nanogelHealRatePerSec is number && data.nanogelHealRatePerSec >= 0.0005 && data.nanogelHealRatePerSec <= 0.05
+        && isValidMembraneGrade(data.membraneGrade)
+        && data.baseSuitMassKg is number && data.baseSuitMassKg >= 15 && data.baseSuitMassKg <= 120
+        && data.missionDurationSeconds is number && data.missionDurationSeconds >= 60 && data.missionDurationSeconds <= 86400
+        && data.chaosProbability is number && data.chaosProbability >= 0 && data.chaosProbability <= 0.25
+        && data.monteCarloRuns is number && data.monteCarloRuns >= 1 && data.monteCarloRuns <= 200
+        && data.survivalProbabilityPct is number && data.survivalProbabilityPct >= 0 && data.survivalProbabilityPct <= 100
+        && data.meanFeasibilityScore is number && data.meanFeasibilityScore >= 0 && data.meanFeasibilityScore <= 100
+        && isValidReadinessGrade(data.readinessGrade)
+        && data.dominantBottleneck is string && data.dominantBottleneck.size() >= 1 && data.dominantBottleneck.size() <= 300
+        && data.sampleTelemetry is list
+        && data.sampleTelemetry.size() >= 1
+        && data.sampleTelemetry.size() <= 150
+        && data.sampleTelemetry[0] is map
+        && data.isPublic is bool
+        && (data.publishedAt == null || data.publishedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Collection: suitHardwareConfigs (strictly private to owner)
+    match /suitHardwareConfigs/{configId} {
+      allow get: if isSignedIn() && isValidId(configId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(configId)
+        && isValidHardwareConfig(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(configId) && existing().userId == request.auth.uid;
+    }
+
+    // Collection: biosuitSimulationRuns (privacy-by-default + opt-in public publishing)
+    match /biosuitSimulationRuns/{runId} {
+      allow get: if isValidId(runId) && (
+        existing().isPublic == true ||
+        (isSignedIn() && existing().userId == request.auth.uid)
+      );
+      allow list: if resource.data.isPublic == true || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(runId)
+        && isValidSimulationRun(incoming())
+        && incoming().isPublic == false
+        && incoming().publishedAt == null
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(runId)
+        && isValidSimulationRun(incoming())
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['isPublic', 'publishedAt', 'updatedAt'])
+        && (
+          (incoming().isPublic == true && incoming().publishedAt == request.time) ||
+          (incoming().isPublic == false && incoming().publishedAt == null)
+        );
+      allow delete: if isVerifiedUser() && isValidId(runId) && existing().userId == request.auth.uid;
+    }
+  }
+}

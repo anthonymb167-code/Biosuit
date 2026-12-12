@@ -1,0 +1,193 @@
+{
+  "entities": {
+    "SuitHardwareConfig": {
+      "title": "SuitHardwareConfig",
+      "description": "Saved bio-suit hardware specification created by an engineer.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "configName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Human-readable name for the hardware configuration."
+        },
+        "bioreactorVolumeLiters": {
+          "type": "number",
+          "description": "Photobioreactor volume in liters (0.5 to 20.0)."
+        },
+        "batteryCapacityWh": {
+          "type": "number",
+          "description": "Battery capacity in watt-hours (100 to 10000)."
+        },
+        "nanogelHealRatePerSec": {
+          "type": "number",
+          "description": "Nanogel self-healing rate per second (0.0005 to 0.05)."
+        },
+        "membraneGrade": {
+          "type": "string",
+          "enum": ["STANDARD", "GRAPHENE_OXIDE"],
+          "description": "Nanofiltration membrane grade."
+        },
+        "baseSuitMassKg": {
+          "type": "number",
+          "description": "Base suit structural mass in kilograms (15 to 120)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "configName",
+        "bioreactorVolumeLiters",
+        "batteryCapacityWh",
+        "nanogelHealRatePerSec",
+        "membraneGrade",
+        "baseSuitMassKg",
+        "createdAt"
+      ]
+    },
+    "BiosuitSimulationRun": {
+      "title": "BiosuitSimulationRun",
+      "description": "Closed-loop bio-suit simulation and Monte Carlo run record with privacy-by-default.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the creator."
+        },
+        "authorDisplayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Non-PII display label for published blueprints."
+        },
+        "configName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Name of the suit architecture tested."
+        },
+        "bioreactorVolumeLiters": {
+          "type": "number",
+          "description": "Bioreactor volume in liters."
+        },
+        "batteryCapacityWh": {
+          "type": "number",
+          "description": "Battery capacity in Wh."
+        },
+        "nanogelHealRatePerSec": {
+          "type": "number",
+          "description": "Nanogel heal rate per second."
+        },
+        "membraneGrade": {
+          "type": "string",
+          "enum": ["STANDARD", "GRAPHENE_OXIDE"],
+          "description": "Membrane filtration grade."
+        },
+        "baseSuitMassKg": {
+          "type": "number",
+          "description": "Base suit mass in kg."
+        },
+        "missionDurationSeconds": {
+          "type": "number",
+          "description": "Simulated mission duration in seconds."
+        },
+        "chaosProbability": {
+          "type": "number",
+          "description": "Per-tick fault injection probability."
+        },
+        "monteCarloRuns": {
+          "type": "number",
+          "description": "Number of Monte Carlo runs executed (1 to 200)."
+        },
+        "survivalProbabilityPct": {
+          "type": "number",
+          "description": "Percentage of runs surviving full mission."
+        },
+        "meanFeasibilityScore": {
+          "type": "number",
+          "description": "Mean 0-100 feasibility score."
+        },
+        "readinessGrade": {
+          "type": "string",
+          "enum": ["FLIGHT_READY", "PROTOTYPE_VIABLE", "MARGINAL", "CRITICAL_FAILURE"],
+          "description": "Computed engineering readiness grade."
+        },
+        "dominantBottleneck": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Primary identified subsystem bottleneck."
+        },
+        "sampleTelemetry": {
+          "type": "array",
+          "description": "Downsampled telemetry frames (max 150 frames) for chart rendering."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Privacy-by-default flag; false on creation until explicitly published."
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when published, or null when private."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "authorDisplayName",
+        "configName",
+        "bioreactorVolumeLiters",
+        "batteryCapacityWh",
+        "nanogelHealRatePerSec",
+        "membraneGrade",
+        "baseSuitMassKg",
+        "missionDurationSeconds",
+        "chaosProbability",
+        "monteCarloRuns",
+        "survivalProbabilityPct",
+        "meanFeasibilityScore",
+        "readinessGrade",
+        "dominantBottleneck",
+        "sampleTelemetry",
+        "isPublic",
+        "publishedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/suitHardwareConfigs/{configId}": {
+      "schema": { "$ref": "#/entities/SuitHardwareConfig" },
+      "description": "Private user-owned bio-suit hardware configurations."
+    },
+    "/biosuitSimulationRuns/{runId}": {
+      "schema": { "$ref": "#/entities/BiosuitSimulationRun" },
+      "description": "Simulation runs with privacy-by-default (isPublic=false) and opt-in public blueprint sharing."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Bio-Suit Space Foundry",
+  "description": "Closed-loop bio-suit digital twin, Monte Carlo fault-tolerance simulator, A/B architecture benchmarker, and hardware-in-the-loop telemetry studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
